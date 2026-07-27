@@ -77,39 +77,39 @@ title Диаграмма контейнеров "Тёплый дом"
 Person(user, "Пользователь")
 
 System_Boundary(smartHome, "Сервис Тёплый дом") {
-Container(gatewayService, "API Gateway", "Go", "Маршрутизация, аутентификация")
+Container(apiGateway, "API Gateway", "Go", "Маршрутизация, аутентификация")
 
-Container(sensorsService, "Сервис управление датчиками", "Go", "CRUD устройств, подключение, статус")
-ContainerDb(sensorsDb, "БД Датчиков", PostgresSQL)
+Container(sensorsService, "Сервис управления датчиками", "Go", "CRUD устройств, подключение, статус")
+ContainerDb(sensorsDb, "БД Датчиков", PostgreSQL)
 
 Container(temperatureService, "Сервис отопления", "Go", "Получение и изменение температуры")
-ContainerDb(temperatureDb, "БД Температуры", PostgresSQL)
+ContainerDb(temperatureDb, "БД Температуры", PostgreSQL)
 
 Container(lightService, "Сервис управления светом", "Go", "Включение/выключение света, димминг")
-ContainerDb(lightDb, "БД Света", PostgresSQL)
+ContainerDb(lightDb, "БД Света", PostgreSQL)
 
 Container(gateService, "Сервис управления воротами", "Go", "Запирание/отпирание автоматических ворот")
-ContainerDb(gateDb, "БД Ворот", PostgresSQL)
+ContainerDb(gateDb, "БД Ворот", PostgreSQL)
 
 Container(surveillanceService, "Сервис видеонаблюдения", "Go", "Удалённый просмотр камер, запись, детекция движения")
-ContainerDb(surveillanceDb, "БД Видеонаблюдения", PostgresSQL)
+ContainerDb(surveillanceDb, "БД Видеонаблюдения", PostgreSQL)
 
 Container(scenarioService, "Сервис сценариев", "Go", "Настройка и выполнение сценариев (автоматизация, расписания)")
-ContainerDb(scenarioDb, "БД Сценариев", PostgresSQL)
+ContainerDb(scenarioDb, "БД Сценариев", PostgreSQL)
 
-Container(protocolAdapter, "Адаптер протоколов", "Go", "Адаптация протоколов")
+Container(protocolAdapter, "Адаптер протоколов", "Go", "Протоколы")
 }
 
 System_Ext(smartDevices, "Умные устройства")
 
-Rel(user, gatewayService, "REST API")
+Rel(user, apiGateway, "REST API")
 
-Rel(gatewayService, sensorsService, "REST API")
-Rel(gatewayService, temperatureService, "REST API")
-Rel(gatewayService, lightService, "REST API")
-Rel(gatewayService, gateService, "REST API")
-Rel(gatewayService, surveillanceService, "REST API / WebSocket")
-Rel(gatewayService, scenarioService, "REST API")
+Rel(apiGateway, sensorsService, "REST API")
+Rel(apiGateway, temperatureService, "REST API")
+Rel(apiGateway, lightService, "REST API")
+Rel(apiGateway, gateService, "REST API")
+Rel(apiGateway, surveillanceService, "REST API / WebSocket")
+Rel(apiGateway, scenarioService, "REST API")
 
 Rel(sensorsService, sensorsDb, "SQL")
 Rel(temperatureService, temperatureDb, "SQL")
@@ -118,12 +118,17 @@ Rel(gateService, gateDb, "SQL")
 Rel(surveillanceService, surveillanceDb, "SQL")
 Rel(scenarioService, scenarioDb, "SQL")
 
-BiRel(temperatureService, protocolAdapter, "REST API")
-BiRel(lightService, protocolAdapter, "REST API")
-BiRel(gateService, protocolAdapter, "REST API")
-BiRel(surveillanceService, protocolAdapter, "REST API")
+BiRel(temperatureService, protocolAdapter, "MQTT / HTTP")
+BiRel(lightService, protocolAdapter, "MQTT / HTTP")
+BiRel(gateService, protocolAdapter, "MQTT / HTTP")
+BiRel(surveillanceService, protocolAdapter, "RTSP / HTTP")
 
-BiRel(protocolAdapter, smartDevices, "REST API")
+BiRel(protocolAdapter, smartDevices, "MQTT, CoAP, Zigbee, Z-Wave")
+
+Rel(scenarioService, lightService, "gRPC")
+Rel(scenarioService, gateService, "gRPC")
+Rel(scenarioService, temperatureService, "gRPC")
+Rel(scenarioService, surveillanceService, "gRPC")
 
 ```
 
