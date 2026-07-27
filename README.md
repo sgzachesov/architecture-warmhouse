@@ -56,7 +56,7 @@ System(smartHome, "Сервис Тёплый дом", "управление да
 System_Ext(heatingSystem, "Датчики температуры")
 
 Rel(user, smartHome, "REST API")
-Rel(smartHome, heatingSystem, "REST API")
+BiRel(smartHome, heatingSystem, "REST API")
 ```
 
 # Задание 2. Проектирование микросервисной архитектуры
@@ -65,9 +65,67 @@ Rel(smartHome, heatingSystem, "REST API")
 микросервисы и то, как вы определили взаимодействия между компонентами To-Be системы. Если вы правильно подготовите
 диаграммы C4, они и так это покажут.
 
+Полная C4-архитектура (контекст, контейнеры, компоненты, код) описана в отдельном файле [C4_ARCHITECTURE.md](C4_ARCHITECTURE.md).
+
 **Диаграмма контейнеров (Containers)**
 
-Добавьте диаграмму.
+```plantuml
+!include https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Container.puml
+
+title Диаграмма контейнеров "Тёплый дом"
+
+Person(user, "Пользователь")
+
+System_Boundary(smartHome, "Сервис Тёплый дом") {
+Container(gatewayService, "API Gateway", "Go", "Маршрутизация, аутентификация")
+
+Container(sensorsService, "Сервис управление датчиками", "Go", "CRUD устройств, подключение, статус")
+ContainerDb(sensorsDb, "БД Датчиков", PostgresSQL)
+
+Container(temperatureService, "Сервис отопления", "Go", "Получение и изменение температуры")
+ContainerDb(temperatureDb, "БД Температуры", PostgresSQL)
+
+Container(lightService, "Сервис управления светом", "Go", "Включение/выключение света, димминг")
+ContainerDb(lightDb, "БД Света", PostgresSQL)
+
+Container(gateService, "Сервис управления воротами", "Go", "Запирание/отпирание автоматических ворот")
+ContainerDb(gateDb, "БД Ворот", PostgresSQL)
+
+Container(surveillanceService, "Сервис видеонаблюдения", "Go", "Удалённый просмотр камер, запись, детекция движения")
+ContainerDb(surveillanceDb, "БД Видеонаблюдения", PostgresSQL)
+
+Container(scenarioService, "Сервис сценариев", "Go", "Настройка и выполнение сценариев (автоматизация, расписания)")
+ContainerDb(scenarioDb, "БД Сценариев", PostgresSQL)
+
+Container(protocolAdapter, "Адаптер протоколов", "Go", "Адаптация протоколов")
+}
+
+System_Ext(smartDevices, "Умные устройства")
+
+Rel(user, gatewayService, "REST API")
+
+Rel(gatewayService, sensorsService, "REST API")
+Rel(gatewayService, temperatureService, "REST API")
+Rel(gatewayService, lightService, "REST API")
+Rel(gatewayService, gateService, "REST API")
+Rel(gatewayService, surveillanceService, "REST API / WebSocket")
+Rel(gatewayService, scenarioService, "REST API")
+
+Rel(sensorsService, sensorsDb, "SQL")
+Rel(temperatureService, temperatureDb, "SQL")
+Rel(lightService, lightDb, "SQL")
+Rel(gateService, gateDb, "SQL")
+Rel(surveillanceService, surveillanceDb, "SQL")
+Rel(scenarioService, scenarioDb, "SQL")
+
+BiRel(temperatureService, protocolAdapter, "REST API")
+BiRel(lightService, protocolAdapter, "REST API")
+BiRel(gateService, protocolAdapter, "REST API")
+BiRel(surveillanceService, protocolAdapter, "REST API")
+
+BiRel(protocolAdapter, smartDevices, "REST API")
+
+```
 
 **Диаграмма компонентов (Components)**
 
