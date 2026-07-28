@@ -163,9 +163,40 @@ Rel(tempService, protocolAdapter, "")
 
 ```
 
-**Диаграмма кода (Code)**
+### Диаграмма кода (Code)
 
+#### Сервис «Управление отоплением»
 
+```plantuml
+title Кодовая структура — Сервис управления отоплением
+
+package "controller" {
+    class TemperatureController {
+        +HandleGetByLocation(w, r)
+        +HandleGetByID(w, r)
+        +RegisterRoutes(mux)
+    }
+}
+
+package "service" {
+    class TemperatureService {
+        +GetTemperature(location)
+        +GetTemperatureByID(sensorID)
+        +SetTemperature(sensorID, value)
+    }
+}
+
+package "repository" {
+    class TemperatureRepository {
+        +SaveReading(ctx, reading)
+        +GetLatestBySensorID(ctx, sensorID)
+        +GetHistoryByLocation(ctx, location)
+    }
+}
+
+TemperatureController --> service
+service --> repository
+```
 
 # Задание 3. Разработка ER-диаграммы
 
