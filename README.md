@@ -65,7 +65,7 @@ BiRel(smartHome, heatingSystem, "REST API")
 микросервисы и то, как вы определили взаимодействия между компонентами To-Be системы. Если вы правильно подготовите
 диаграммы C4, они и так это покажут.
 
-**Диаграмма контейнеров (Containers)**
+### Диаграмма контейнеров (Containers)
 
 ```plantuml
 !include https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Container.puml
@@ -77,22 +77,19 @@ Person(user, "Пользователь")
 System_Boundary(smartHome, "Сервис Тёплый дом") {
 Container(apiGateway, "API Gateway", "Go", "Маршрутизация, аутентификация")
 
-Container(sensorsService, "Сервис управления датчиками", "Go", "CRUD устройств, подключение, статус")
-ContainerDb(sensorsDb, "БД Датчиков", PostgreSQL)
-
-Container(temperatureService, "Сервис отопления", "Go", "Получение и изменение температуры")
+Container(temperatureService, "Сервис отопления", "Go", "CRUD, получение и изменение температуры")
 ContainerDb(temperatureDb, "БД Температуры", PostgreSQL)
 
-Container(lightService, "Сервис управления светом", "Go", "Включение/выключение света, димминг")
+Container(lightService, "Сервис управления светом", "Go", "CRUD, включение/выключение света, димминг")
 ContainerDb(lightDb, "БД Света", PostgreSQL)
 
-Container(gateService, "Сервис управления воротами", "Go", "Запирание/отпирание автоматических ворот")
+Container(gateService, "Сервис управления воротами", "Go", "CRUD, запирание/отпирание автоматических ворот")
 ContainerDb(gateDb, "БД Ворот", PostgreSQL)
 
-Container(surveillanceService, "Сервис видеонаблюдения", "Go", "Удалённый просмотр камер, запись, детекция движения")
+Container(surveillanceService, "Сервис видеонаблюдения", "Go", "CRUD, удалённый просмотр камер, запись, детекция движения")
 ContainerDb(surveillanceDb, "БД Видеонаблюдения", PostgreSQL)
 
-Container(scenarioService, "Сервис сценариев", "Go", "Настройка и выполнение сценариев (автоматизация, расписания)")
+Container(scenarioService, "Сервис сценариев", "Go", "CRUD, настройка и выполнение сценариев (автоматизация, расписания)")
 ContainerDb(scenarioDb, "БД Сценариев", PostgreSQL)
 
 Container(protocolAdapter, "Адаптер протоколов", "Go", "Протоколы")
@@ -102,41 +99,73 @@ System_Ext(smartDevices, "Умные устройства")
 
 Rel(user, apiGateway, "REST API")
 
-Rel(apiGateway, sensorsService, "REST API")
 Rel(apiGateway, temperatureService, "REST API")
 Rel(apiGateway, lightService, "REST API")
 Rel(apiGateway, gateService, "REST API")
 Rel(apiGateway, surveillanceService, "REST API / WebSocket")
 Rel(apiGateway, scenarioService, "REST API")
 
-Rel(sensorsService, sensorsDb, "SQL")
 Rel(temperatureService, temperatureDb, "SQL")
 Rel(lightService, lightDb, "SQL")
 Rel(gateService, gateDb, "SQL")
 Rel(surveillanceService, surveillanceDb, "SQL")
 Rel(scenarioService, scenarioDb, "SQL")
 
-BiRel(temperatureService, protocolAdapter, "MQTT / HTTP")
-BiRel(lightService, protocolAdapter, "MQTT / HTTP")
-BiRel(gateService, protocolAdapter, "MQTT / HTTP")
-BiRel(surveillanceService, protocolAdapter, "RTSP / HTTP")
+BiRel(temperatureService, protocolAdapter, "REST API")
+BiRel(lightService, protocolAdapter, "REST API")
+BiRel(gateService, protocolAdapter, "REST API")
+BiRel(surveillanceService, protocolAdapter, "REST API")
 
-BiRel(protocolAdapter, smartDevices, "MQTT, CoAP, Zigbee, Z-Wave")
+BiRel(protocolAdapter, smartDevices, "Протоколы устройств")
 
-Rel(scenarioService, lightService, "gRPC")
-Rel(scenarioService, gateService, "gRPC")
-Rel(scenarioService, temperatureService, "gRPC")
-Rel(scenarioService, surveillanceService, "gRPC")
+Rel(scenarioService, lightService, "REST API")
+Rel(scenarioService, gateService, "REST API")
+Rel(scenarioService, temperatureService, "REST API")
+Rel(scenarioService, surveillanceService, "REST API")
 
 ```
 
-**Диаграмма компонентов (Components)**
+### Диаграмма компонентов (Components)
 
-Добавьте диаграмму для каждого из выделенных микросервисов.
+#### Сервис отопления
+
+```plantuml
+!include https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+title Диаграмма компонентов — Сервис отопления
+
+Container_Ext(apiGateway, "API Gateway")
+Container_Ext(scenarioService, "Сервис сценариев")
+Container_Ext(protocolAdapter, "Адаптер протоколов")
+
+
+Container_Boundary(temperatureService, "Сервис отопления") {
+    Component(deviceManagerController, "DeviceManagerController")
+    Component(temperatureController, "TemperatureController")
+    Component(deviceManagerService, "DeviceManagerService")
+    Component(tempService, "TemperatureService")
+    Component(repository, "Repository")
+}
+
+ContainerDb(temperatureDb, "БД Температуры")
+
+Rel(apiGateway, deviceManagerController, "")
+Rel(apiGateway, temperatureController, "")
+Rel(scenarioService, temperatureController, "")
+Rel(deviceManagerController, deviceManagerService, "")
+Rel(temperatureController, tempService, "")
+Rel(deviceManagerService, repository, "")
+Rel(tempService, repository, "")
+Rel(repository, temperatureDb, "")
+Rel(deviceManagerService, protocolAdapter, "")
+Rel(tempService, protocolAdapter, "")
+
+
+```
 
 **Диаграмма кода (Code)**
 
-Добавьте одну диаграмму или несколько.
+
 
 # Задание 3. Разработка ER-диаграммы
 
