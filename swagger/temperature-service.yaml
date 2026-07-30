@@ -1,0 +1,379 @@
+openapi: 3.0.3
+info:
+  title: Temperature Service API
+  description: |
+    Сервис управления температурой в системе Умный Дом.
+    Предоставляет функции CRUD для устройств отопления/охлаждения,
+    а также получения и установки температуры.
+  version: 1.0.0
+  contact:
+    name: Smart Home Team
+
+servers:
+  - url: http://temperature-service:8081
+    description: Temperature Service (internal)
+
+tags:
+  - name: Devices
+    description: Управление устройствами температуры
+  - name: Temperature
+    description: Операции с температурой
+
+paths:
+  /api/v1/temperature/devices:
+    get:
+      tags: [Devices]
+      summary: Получить список всех устройств температуры
+      operationId: getTemperatureDevices
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TemperatureDevice'
+              example:
+                - id: "dev-001"
+                  name: "Термостат гостиной"
+                  type: "thermostat"
+                  location: "Гостиная"
+                  minTemp: 16
+                  maxTemp: 30
+                  currentTemp: 22.5
+                  targetTemp: 23.0
+                  status: "active"
+                  lastUpdated: "2026-07-29T10:30:00Z"
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Devices]
+      summary: Добавить новое устройство температуры
+      operationId: createTemperatureDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemperatureDeviceCreate'
+            example:
+              name: "Термостат спальни"
+              type: "thermostat"
+              location: "Спальня"
+              minTemp: 16
+              maxTemp: 30
+      responses:
+        '201':
+          description: Устройство создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/temperature/devices/{deviceId}:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+
+    get:
+      tags: [Devices]
+      summary: Получить информацию об устройстве
+      operationId: getTemperatureDevice
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureDevice'
+              example:
+                id: "dev-001"
+                name: "Термостат гостиной"
+                type: "thermostat"
+                location: "Гостиная"
+                minTemp: 16
+                maxTemp: 30
+                currentTemp: 22.5
+                targetTemp: 23.0
+                status: "active"
+                lastUpdated: "2026-07-29T10:30:00Z"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    put:
+      tags: [Devices]
+      summary: Обновить устройство температуры
+      operationId: updateTemperatureDevice
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TemperatureDeviceUpdate'
+            example:
+              name: "Термостат гостиной (обновлён)"
+              targetTemp: 24.0
+      responses:
+        '200':
+          description: Устройство обновлено
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags: [Devices]
+      summary: Удалить устройство температуры
+      operationId: deleteTemperatureDevice
+      responses:
+        '204':
+          description: Устройство удалено
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/temperature/devices/{deviceId}/temperature:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+
+    get:
+      tags: [Temperature]
+      summary: Получить текущую температуру устройства
+      operationId: getCurrentTemperature
+      responses:
+        '200':
+          description: Текущая температура
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureReading'
+              example:
+                deviceId: "dev-001"
+                value: 22.5
+                unit: "C"
+                timestamp: "2026-07-29T10:30:00Z"
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/v1/temperature/devices/{deviceId}/target:
+    parameters:
+      - $ref: '#/components/parameters/DeviceId'
+
+    put:
+      tags: [Temperature]
+      summary: Установить целевую температуру
+      operationId: setTargetTemperature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetTemp]
+              properties:
+                targetTemp:
+                  type: number
+                  format: float
+                  minimum: 16
+                  maximum: 30
+                  description: Целевая температура в градусах Цельсия
+            example:
+              targetTemp: 23.5
+      responses:
+        '200':
+          description: Целевая температура установлена
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TemperatureDevice'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  parameters:
+    DeviceId:
+      name: deviceId
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Уникальный идентификатор устройства
+
+  schemas:
+    TemperatureDevice:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Уникальный идентификатор устройства
+        name:
+          type: string
+          description: Название устройства
+        type:
+          type: string
+          enum: [thermostat, heater, cooler, radiator]
+          description: Тип устройства
+        location:
+          type: string
+          description: Расположение устройства
+        minTemp:
+          type: number
+          format: float
+          description: Минимальная температура
+        maxTemp:
+          type: number
+          format: float
+          description: Максимальная температура
+        currentTemp:
+          type: number
+          format: float
+          description: Текущая температура
+        targetTemp:
+          type: number
+          format: float
+          description: Целевая температура
+        status:
+          type: string
+          enum: [active, inactive, error, maintenance]
+          description: Статус устройства
+        lastUpdated:
+          type: string
+          format: date-time
+          description: Время последнего обновления
+
+    TemperatureDeviceCreate:
+      type: object
+      required: [name, type, location]
+      properties:
+        name:
+          type: string
+          description: Название устройства
+        type:
+          type: string
+          enum: [thermostat, heater, cooler, radiator]
+          description: Тип устройства
+        location:
+          type: string
+          description: Расположение устройства
+        minTemp:
+          type: number
+          format: float
+          default: 16
+          description: Минимальная температура
+        maxTemp:
+          type: number
+          format: float
+          default: 30
+          description: Максимальная температура
+
+    TemperatureDeviceUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Название устройства
+        location:
+          type: string
+          description: Расположение устройства
+        targetTemp:
+          type: number
+          format: float
+          description: Целевая температура
+        minTemp:
+          type: number
+          format: float
+          description: Минимальная температура
+        maxTemp:
+          type: number
+          format: float
+          description: Максимальная температура
+        status:
+          type: string
+          enum: [active, inactive, error, maintenance]
+          description: Статус устройства
+
+    TemperatureReading:
+      type: object
+      properties:
+        deviceId:
+          type: string
+          description: Идентификатор устройства
+        value:
+          type: number
+          format: float
+          description: Значение температуры
+        unit:
+          type: string
+          enum: [C, F, K]
+          description: Единица измерения
+        timestamp:
+          type: string
+          format: date-time
+          description: Время измерения
+
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: Код ошибки
+        message:
+          type: string
+          description: Описание ошибки
+        details:
+          type: string
+          description: Дополнительная информация
+
+  responses:
+    BadRequest:
+      description: Неверный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 400
+            message: "Invalid request body"
+            details: "Field 'name' is required"
+
+    NotFound:
+      description: Устройство не найдено
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 404
+            message: "Device not found"
+            details: "Device with id 'dev-999' does not exist"
+
+    InternalError:
+      description: Внутренняя ошибка сервера
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: 500
+            message: "Internal server error"
+            details: "Database connection failed"

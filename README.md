@@ -200,18 +200,68 @@ service --> repository
 
 # Задание 3. Разработка ER-диаграммы
 
-Добавьте сюда ER-диаграмму. Она должна отражать ключевые сущности системы, их атрибуты и тип связей между ними.
+```plantuml
+@startuml
+
+entity User {
+* id : int <<PK, generated>>
+--
+name : text
+email : text
+phone : text
+}
+
+entity House {
+* id : int <<PK, generated>>
+--
+name : text
+address : text
+user_id : number <<FK>>
+}
+
+entity Device {
+* id : int <<PK, generated>>
+--
+name : text
+status : enum
+serial_number : text
+model: text
+}
+
+
+entity Scenario {
+* id : int <<PK, generated>>
+--
+name : text
+body : jsonb
+--
+user_id : number <<FK>>
+}
+
+entity ScenarioDevice {
+scenario_id : number <<FK>>
+device_id : number <<FK>>
+}
+ 
+House ||--o{ User
+Scenario ||--o{ User
+Device ||--o{ House
+
+Scenario }|--|| ScenarioDevice
+Device }o--|| ScenarioDevice
+
+@enduml
+```
 
 # Задание 4. Создание и документирование API
 
 ### 1. Тип API
 
-Укажите, какой тип API вы будете использовать для взаимодействия микросервисов. Объясните своё решение.
+REST API - достаточный и простой для большинства сценариев.
 
 ### 2. Документация API
 
-Здесь приложите ссылки на документацию API для микросервисов, которые вы спроектировали в первой части проектной работы.
-Для документирования используйте Swagger/OpenAPI или AsyncAPI.
+[temperature-service.yaml](swagger/temperature-service.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 
