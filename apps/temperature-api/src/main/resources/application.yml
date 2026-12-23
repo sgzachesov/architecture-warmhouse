@@ -1,0 +1,17 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: temperature-api
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+    default-models-expand-depth: -1
+    display-operation-id: true
+    display-request-duration: true
+    doc-expansion: none
+  api-docs.enabled: true
